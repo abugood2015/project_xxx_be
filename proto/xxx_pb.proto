@@ -1,0 +1,71 @@
+syntax="proto3";
+package xxx;
+
+option cc_generic_services = true;
+
+// 压缩的格式
+enum CompressedFormat
+{
+    NONE = 0; // 无压缩
+    GZIP = 1; // gzip压缩
+}
+
+// 数据的格式
+enum DataFormat
+{
+    PB   = 0; // protobuf格式
+    JSON = 1; // json格式
+}
+
+// 内部缓存的消息, 也是请求Be的消息格式.
+message CacheItem {
+    uint64 msg_id = 1; // (FE生成)缓存消息的标识, 用于BE回复时消息的定位, 也作为fe_req_id(PB-FE产生的请求id).
+
+    uint32           project_id  = 11; // 项目id
+    uint32           event_id    = 12; // 事件id
+    repeated bytes   payloads    = 13; // 数据的数组
+
+    DataFormat       data_format = 21; // 数据格式
+    CompressedFormat compressed  = 22; // 压缩格式
+    bool             encrypted   = 23; // 标记是否加密
+    repeated uint32  data_len    = 24; // 表示加密前的数据长度(如果启用了加密)
+
+    string sdk_language = 51; // SDK的编程开发语言, 比如"c++"、"java"等.
+    string sdk_version  = 52; // SDK的版本号, 比如21062501、v4.23.0等.
+    string sdk_req_id   = 53; // SDK的请求id, 方便追问题.
+    uint64 sdk_req_ts   = 54; // SDK的请求时间戳, 单位是毫秒.
+
+    uint32 report_channel = 80; // 上报的渠道: 0-brpc; 1-http; 2-yy to pb.
+    uint32 fe_group_id    = 81; // PB-FE机房号.
+    string fe_ip          = 82; // PB-FE节点ip地址
+
+    string rip     = 101; // 上报方的ip地址
+    uint64 rtime   = 102; // 收到上报请求时的时间戳, 单位毫秒.
+    string country = 103; // 国家码
+
+    uint32 retry_num = 121; // 重发的次数.
+    uint64 send_tm   = 122; // 发送(BE)时的时间戳, 单位毫秒.
+}
+// Be的回包
+message BeResponse {
+    uint64 msg_id  = 1; // 请求过来时的消息id
+    bool   succeed = 2; // true: 上报成功; false: 失败.
+    string reason  = 3; // 失败时表示原因
+}
+
+// 批量发送BE的消息格式
+message CacheItemBatch {
+    repeated CacheItem items = 1; // 保存消息的数组
+}
+// 批量发送BE的回包
+message BeResponseBatch {
+    repeated uint64 msg_ids  = 1; // 请求过来时的消息id
+    bool   succeed = 2; // true: 上报成功; false: 失败.
+    string reason  = 3; // 失败时表示原因
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////
+service xxxPbService {
+    // FE与BE通讯的brpc服务接口
+    rpc BeBrpc(CacheItem) returns (BeResponse);
+    rpc BeBrpcBatch(CacheItemBatch) returns (BeResponseBatch);
+};

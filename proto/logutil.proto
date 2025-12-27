@@ -1,0 +1,12 @@
+syntax="proto3";
+package xxx.logutil;
+
+// WAL文件的数据存储项
+message WalItem {
+    string  topic   = 1;  // 用于传给kafka/pulsar
+    bytes   payload = 2;  // 具体的数据
+    fixed64 ptr     = 3;  // 位于WAL的文件号和偏移
+    bool    status  = 4;  // 状态：待处理(false)和失败(true)。
+
+    uint32 app_id = 11; // topic所属的app
+}

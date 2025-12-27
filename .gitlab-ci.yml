@@ -1,0 +1,32 @@
+stages:
+    - build
+    - unittest
+    - to_oms
+
+build:
+    stage: build
+    only:
+        - tags
+    tags:
+        - xxx
+    script:
+        - echo "build."
+
+unittest:
+    stage: unittest
+    only:
+        - tags
+    tags:
+        - xxx
+    script:
+        - echo "unittest."
+
+to_oms:
+    stage: to_oms
+    only:
+        - tags
+    tags:
+        - xxx
+    script:
+        - bash .gitlab-tool/build.sh
+        - bash .gitlab-tool/to_oms.sh "$CI_COMMIT_REF_NAME" "$CI_COMMIT_MESSAGE"

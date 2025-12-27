@@ -1,0 +1,145 @@
+syntax="proto3";
+package xxx;
+
+option cc_generic_services = true;
+
+message HttpRequest {
+  bytes message = 1;
+};
+message HttpResponse {
+  bytes message = 1;
+};
+
+message TransferRequest {
+  uint64 msgId = 1;
+  bool isEncrypt = 2;
+  bool isCompress = 3;
+  string rip = 4;
+  uint32 timestamp = 5;
+  bytes payload = 6;
+  bool is_from_eu = 7; // 是否来自欧洲？true: 是; false(默认值): 不是.
+
+  uint32 retry_num = 20; // added @2020/02/20 by larry: 重发的次数.
+  uint64 send_tm   = 21; // added @2020/02/25 by larry: 发送时的时间戳, 单位毫秒.
+
+  uint32 fe_group_id = 31; // FE机房号
+};
+
+message TransferResponse {
+  uint64 msgId = 1;
+
+  bool   succeed = 11;
+  string message = 12;
+  uint32 errcode = 13; // 错误码
+};
+
+message LogCommonReqRaw {
+    bytes  payload    = 1;
+    uint32 uri        = 2;
+    uint32 appid      = 3;
+    uint64 msg_id     = 4;
+    string rip        = 5;  // fe的ip
+    bool   is_encrypt = 6;
+    uint32 timestamp  = 11; // fe接收时的时间戳
+
+    uint32 retry_num = 20; // added @2020/02/20 by larry: 重发的次数.
+    uint64 send_tm   = 21; // added @2020/02/25 by larry: 发送时的时间戳, 单位毫秒.
+
+    uint32 fe_group_id = 31; // FE机房号
+};
+
+message LogCommonResRaw {
+  bool   succeed = 1;
+  string message = 2;
+  uint32 errcode = 11; // 错误码
+};
+
+// add by user@2020-05-06:json跨洲传输接口
+message JsonRequest {
+    string uri       = 1;
+    string appid     = 2;
+    bytes payload    = 3;
+    uint64 msg_id    = 4;
+    string rip       = 5;
+    bool isEncrypt   = 6;
+    bool isCompress  = 7;
+    uint32 timestamp = 8;
+
+    uint32 retry_num = 10; // added @2020/05/06 by user: 重发的次数.
+    uint64 send_tm   = 11; // added @2020/05/06 by user: 发送时的时间戳, 单位毫秒.
+
+    uint32 fe_group_id = 31; // FE机房号
+}
+
+message JsonResponse {
+    bool   succeed = 1;
+    string message = 2;
+    uint32 errcode = 11; // 错误码
+}
+
+// FE向BE请求机器id，因为FE所在的机器可能是云主机，不可直接访问内网的数据库。
+// FE使用机器id来生成msg_id，因为BE根据FE传过来的msg_id来进行去重处理，所以要求FE间的机器id必须不同。
+message FeMachineReq {
+    string ip = 1; // FE所在的机器id
+}
+message FeMachineResp {
+    bool   succed = 1;
+    string reason = 2;
+    uint32 machine_id = 3; // 根据机器ip获取对应的机器id
+}
+
+service HttpService {
+    rpc Ping(HttpRequest) returns (HttpResponse);
+
+    // HTTP服务接口
+    rpc Echo(HttpRequest) returns (HttpResponse);
+    // HTTP上报的Json接口
+    rpc JsonHttp(HttpRequest) returns (HttpResponse);
+
+    // Brpc服务接口，用户上报，xxxFe前端也会跨洲上报。
+    rpc EchoBrpcCommon(LogCommonReqRaw) returns (LogCommonResRaw);
+
+    // xxxFe前端的Brpc接口，YY格式，由xxxFe前端跨洲上报。
+    rpc EchoTransfer(TransferRequest) returns (TransferResponse);
+    // xxxFe前端的Brpc接口，Json格式，由xxxFe前端跨洲上报。
+    rpc EchoBrpcJson(JsonRequest) returns (JsonResponse);
+
+    // added @2024/01/16: FE获取机器id的接口
+    rpc FeMachine(FeMachineReq) returns (FeMachineResp);
+};
+////////////////////////////////////////////////////////////////////////////////
+// FE相关统计信息: 用于生成json串(pb字段名就是json字段名!).
+message FeMetrics {
+    uint32 fe_group_id = 1; // FE机房号
+    uint32 app_id      = 2; // 区分不同的app
+
+    uint32 count = 11; // 最近一分钟内的统计次数
+    uint64 size  = 12; // 最近一分钟内的统计大小(单位字节)
+
+    uint32 timestamp = 21; // 上报到kafka时的时间戳(单位秒)
+}
+
+// App流量统计: 用于生成json串(pb字段名就是json字段名!).
+message AppTrafficMetrics {
+    uint32 group_id      = 1; // FE机房号
+    uint32 app_id        = 2; // 区分不同的app
+    string xxx_channel = 3; // xxx渠道
+
+    uint32 count = 11; // 最近一分钟内的统计次数
+    uint64 size  = 12; // 最近一分钟内的统计大小(单位字节)
+
+    uint32 timestamp = 21; // 上报到kafka时的时间戳(单位秒)
+}
+
+// Topic多写集群缺失的统计
+message TopicMultiClusterLossMetrics {
+    string topic         = 1; // 目标Topic
+    string xxx_channel = 2; // xxx渠道
+
+    uint32 count = 11; // 最近一分钟内的统计次数
+    uint64 size  = 12; // 最近一分钟内的统计大小(单位字节)
+
+    uint32 timestamp = 21; // 上报到kafka时的时间戳(单位秒)
+}
+
+

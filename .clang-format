@@ -1,0 +1,380 @@
+---
+# 基于谷歌C++编码规范
+BasedOnStyle:  Google
+# 语言: 用于C, C++, ObjectiveC, ObjectiveC++.
+Language:        Cpp
+
+# 访问修饰符(如public、private等)的缩进
+AccessModifierOffset: -3
+
+# 开括号(开圆括号、开尖括号、开方括号)后的对齐
+# BAS_Align (在配置中: Align) 在左圆括号后调整参数, 例如:
+# someLongFunction(argument1,
+#                  argument2);
+AlignAfterOpenBracket: Align
+# 连续赋值时，对齐所有等号.
+# 这将会调整连续行中的分配操作符。这将会导致像下面这样的格式：
+# int aaaa = 12;
+# int b    = 23;
+# int ccc  = 23;
+AlignConsecutiveAssignments: true
+# 连续声明时，对齐所有声明的变量名.
+# 这将会校准连续多行的声明的名字。这将会导致像下面这样的格式：
+# int         aaaa = 12;
+# float       b = 23;
+# std::string ccc = 23;
+AlignConsecutiveDeclarations: false
+# define 换行时反斜杠位置：左对齐
+# 1) DontAlign: Don’t align escaped newlines.
+# #define A \
+#   int aaaa; \
+#   int b; \
+#   int dddddddddd;
+# 2)  Left Align escaped newlines as far left as possible.
+# #define A   \
+#   int aaaa; \
+#   int b;    \
+#   int dddddddddd;
+# Right: Align escaped newlines in the right-most column.
+# #define A                                                                      \
+#   int aaaa;                                                                    \
+#   int b;                                                                       \
+#   int dddddddddd;
+AlignEscapedNewlines: Left
+# 水平对齐二元和三元运算表达式
+# 对一个表达式的操作数对齐，该表达式需要被分割成多行, 例如:
+# int aaa = bbbbbbbbbbbbbbb +
+#           ccccccccccccccc;
+AlignOperands:   true
+# 对连续多行代码尾部注释对齐
+# 如:
+# int a = 1;   //aaaa
+# int b = 10;  //bbbbb
+# int c = 999; //cccccccc
+#
+# int d = 10000;  //ddddddd
+# int e = 110000; //eeeeeeeee
+AlignTrailingComments: true
+
+# 如果函数声明不适合一行，允许将函数声明的所有参数放到下一行，即使BinPackParameters是false。
+# true:
+# void myFunction(
+#     int a, int b, int c, int d, int e);
+# 
+# false:
+# void myFunction(int a,
+#                 int b,
+#                 int c,
+#                 int d,
+#                 int e);
+AllowAllParametersOfDeclarationOnNextLine: true
+# true: 允许将简单的语句块放到一个单行.
+# 如: 
+# if (a) { return;  }
+AllowShortBlocksOnASingleLine: false
+# true: 允许短的case标签放在同一行.
+# true:                                   false:
+# switch (a) {                    vs.     switch (a) {
+# case 1: x = 1; break;                   case 1:
+# case 2: return;                           x = 1;
+# }                                         break;
+#                                         case 2:
+#                                           return;
+#                                         }
+AllowShortCaseLabelsOnASingleLine: false
+# 是否允许短的函数放在同一行.
+# None  : 从不合并方法或函数到单独的一行.
+# Empty : 仅合并空的函数.
+# Inline: 仅合并类中定义的方法或函数. 意味着"empty".
+# All   : 合并所有的方法适应单行.
+AllowShortFunctionsOnASingleLine: All
+# 允许短的if语句保持在同一行
+# 比如:
+# if (a) return;
+AllowShortIfStatementsOnASingleLine: true
+# 允许短的循环保持在同一行
+# 比如:
+# while (true) continue;
+AllowShortLoopsOnASingleLine: true
+
+# 用于函数定义返回类型换行样式.(这个选项是过时的并且被保留向后兼容.)
+AlwaysBreakAfterDefinitionReturnType: None
+# 用于函数声明返回类型换行样式
+# The function declaration return type breaking style to use.
+# 1) None: 在返回类型后自动换行.  Break after return type automatically. 
+# class A {
+#   int f() { return 0; };
+# };
+# int f();
+# int f() { return 1; }
+# 2) All: 再返回类型后总是换行.  Always break after the return type.
+# class A {
+#   int
+#   f() {
+#     return 0;
+#   };
+# };
+# int
+# f();
+# int
+# f() {
+#   return 1;
+# }
+# 3) TopLevel: 在方法的顶层的返回类型后总是换行
+# AllDefinitions: 在方法定义中的返回类型后总是换行
+# TopLevelDefinitions: 在顶层定义的返回类型后总是换行
+AlwaysBreakAfterReturnType: None
+# 是否在多行字面量字符串前总是换行
+# true:                                  false:
+# aaaa =                         vs.     aaaa = "bbbb"
+#     "bbbb"                                    "cccc";
+#     "cccc";
+AlwaysBreakBeforeMultilineStrings: true
+# 如果为真（true）, 在模板声明"template<...>"后总是换行.
+AlwaysBreakTemplateDeclarations: true
+
+# true  不处理
+# false 函数实参要么都在同一行, 要么都各自一行.
+BinPackArguments: true
+# true  不处理
+# false 函数形参要么都在同一行, 要么都各自一行.
+BinPackParameters: true
+#  大括号换行，只有当BreakBeforeBraces设置为Custom时才有效
+BraceWrapping:   
+  AfterClass:      false        # class定义后面
+  AfterControlStatement: false  # 控制语句后面
+  AfterEnum:       false        # enum定义后面
+  AfterFunction:   false        # 函数定义后面
+  AfterNamespace:  false        # 命名空间定义后面
+  AfterObjCDeclaration: false   # ObjC定义后面
+  AfterStruct:     false        # struct定义后面
+  AfterUnion:      false        # union定义后面
+  AfterExternBlock: false       # extern块后
+  BeforeCatch:     false        # catch之前
+  BeforeElse:      false        # else之前
+  IndentBraces:    false        # 缩进大括号
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+# 二元运算符换行的方法
+# None: 在操作符后换行
+# NonAssignment: 在操作符没有被指定前换行
+# All: 在操作符前换行
+BreakBeforeBinaryOperators: None
+# 大括号换行样式
+# Attach : 总是将大括号与上下文连在一起
+# Linux  : 像Attach一样, 但是在一个方法、命名空间或一个类定义的大括号之前换行.
+# Mozilla: 像Attach一样, 但是在一个枚举、方法或记录定义前换行.
+# Stroustrup: 像Attach一样,但是在方法定义、catch、和else前换行
+# Allman: 总是在大括号之前换
+# GNU: 总是在括号前中断，并添加一个额外的级别的缩进到控件语句的括号中，而不是类、函数或其他定义的括号中.
+# WebKit: 像Attach一样, 但是在方法前换行.
+# Custom: 在"BraceWrapping"里配置每一个单独的大括号.
+BreakBeforeBraces: Custom
+BreakBeforeInheritanceComma: false
+# 在三元运算符前断行
+BreakBeforeTernaryOperators: true
+# 在构造函数的初始化列表的逗号前换行, 并以冒号对齐.
+BreakConstructorInitializersBeforeComma: true
+BreakConstructorInitializers: BeforeColon
+# 在JAVA文件中每个注释后换行
+BreakAfterJavaFieldAnnotations: false
+# 当格式化时，总是对字面量字符串换行
+BreakStringLiterals: true
+
+# 最大宽度, 如果代码超过这个宽度会按语义折行.
+ColumnLimit:     120
+# 一个固定的表达式，它描述了具有特殊意义的注释，不应该被分裂成行或以其他方式改变
+CommentPragmas:  '^ IWYU pragma:'
+CompactNamespaces: false
+
+# 构造函数的初始化列表要么都在同一行，要么都各自一行.
+ConstructorInitializerAllOnOneLineOrOnePerLine: true
+# 构造函数的初始化列表的缩进宽度
+ConstructorInitializerIndentWidth: 4
+
+# 延续的行(下一行)的缩进宽度
+ContinuationIndentWidth: 4
+# false: 去除C++11的列表初始化的大括号{后和}前的空格
+# true : 格式化大括号列表达到最适合c++11列表.
+Cpp11BracedListStyle: true
+
+# 继承最常用的指针(*)和引用(&)的对齐方式
+DerivePointerAlignment: true
+# 是否关闭格式化
+DisableFormat:   false
+# 自动检测函数的调用和定义是否被格式为每行一个参数(Experimental)
+ExperimentalAutoDetectBinPacking: false
+FixNamespaceComments: true
+# 需要被解读为foreach循环而不是函数调用的宏
+ForEachMacros:   
+  - foreach
+  - Q_FOREACH
+  - BOOST_FOREACH
+IncludeBlocks:   Preserve
+# 对#include进行排序，
+# 匹配了某正则表达式的#include拥有对应的优先级，匹配不到的则默认优先级为INT_MAX(优先级越小排序越靠前)，
+# 可以定义负数优先级从而保证某些#include永远在最前面
+IncludeCategories: 
+  - Regex:           '^<ext/.*\.h>'
+    Priority:        2
+  - Regex:           '^<.*\.h>'
+    Priority:        1
+  - Regex:           '^<.*'
+    Priority:        2
+  - Regex:           '.*'
+    Priority:        3
+# 指定一个常用的可以在文件主要包括映射的正则表达式的表达式
+IncludeIsMainRegex: '([-_](test|unittest))?$'
+# case语句的位置总是在switch语句后缩进一级
+IndentCaseLabels: true
+IndentPPDirectives: None
+# 缩进宽度
+IndentWidth:     4
+# 函数返回类型换行时，缩进函数声明或函数定义的函数名
+# 缩进如果函数定义或声明后包的类型
+IndentWrappedFunctionNames: false
+
+# 使用JavaScript字符串
+# Leave : 留下字符串原本的括号
+# Single: 总是使用单括号
+# Double: 总是使用双括号
+JavaScriptQuotes: Leave
+JavaScriptWrapImports: true
+
+# true:  保留在块开始处的空行
+KeepEmptyLinesAtTheStartOfBlocks: false
+# 开始一个块的宏的正则表达式
+MacroBlockBegin: ''
+#  结束一个块的宏的正则表达式
+MacroBlockEnd:   ''
+# 连续空行的最大数量
+MaxEmptyLinesToKeep: 1
+# 命名空间的缩进
+# None : 在命名空间中不缩进
+# Inner: 仅在内部命名空间缩进(嵌套在其他命名空间).
+# All  : 在所有的命名空间中缩进
+NamespaceIndentation: None
+
+# 使用ObjC块时缩进宽度
+ObjCBlockIndentWidth: 4
+# 是否在ObjC的@property后添加一个空格
+ObjCSpaceAfterProperty: false
+# 是否在ObjC的protocol列表前添加一个空格
+ObjCSpaceBeforeProtocolList: false
+
+PenaltyBreakAssignment: 2
+PenaltyBreakBeforeFirstCallParameter: 1
+# 在一个注释中引入换行的penalty(处罚)
+PenaltyBreakComment: 300
+# 第一次在<<前换行的penalty(处罚)
+PenaltyBreakFirstLessLess: 120
+# 在一个字符串字面量中引入换行的penalty(处罚)
+PenaltyBreakString: 1000
+# 对于每个在行字符数限制之外的字符的penalty(处罚)
+PenaltyExcessCharacter: 1000000
+# 将函数的返回类型放到它自己的行的penalty(处罚)
+PenaltyReturnTypeOnItsOwnLine: 200
+
+# 指针和引用的对齐
+# Left  : 指针左对齐
+# Right : 指针右对齐
+# Middle: 指针中间对齐
+PointerAlignment: Left
+# Defines hints for detecting supported languages code blocks in raw strings.
+# RawStringFormats: 
+#   - Delimiter:       pb
+#     Language:        TextProto
+#     BasedOnStyle:    google
+
+# 允许重新排版注释
+ReflowComments:  true
+# 允许排序#include
+# SortIncludes:    true
+# cpplint有自己的规则
+SortIncludes:    false
+# If true, clang-format will sort using declarations.
+# false:                                 true:
+# using std::cout;               vs.     using std::cin;
+# using std::cin;                        using std::cout;
+SortUsingDeclarations: true
+
+# 是否在C风格类型转换后添加空格
+# true:                                  false:
+# (int) i;                       vs.     (int)i;
+SpaceAfterCStyleCast: false
+# 是否在"template"关键字后插入一个空格
+# true:                                  false:
+# template <int> void foo();     vs.     template<int> void foo();
+SpaceAfterTemplateKeyword: true
+# 是否在赋值运算符之前添加空格
+# true:                                  false:
+# int a = 5;                     vs.     int a=5;
+# a += 42                                a+=42;
+SpaceBeforeAssignmentOperators: true
+# 大括号之前定义空格的情况
+# Never: 从不在圆括号之前加空格
+# void f() {
+#   if(true) {  <---
+#     f();
+#   }
+# }
+# ControlStatements: 仅在控制声明关键词（for/if/while···）的圆括号前面加空格
+# void f() {
+#   if (true) {  <---
+#     f();
+#   }
+# }
+# Always: 总在圆括号前面加空格
+# void f () {     <---
+#   if (true) {   <---
+#     f ();       <---
+#   }
+# }
+SpaceBeforeParens: ControlStatements
+# 是否在空的圆括号中添加空格
+SpaceInEmptyParentheses: false
+# 在尾随的评论前添加的空格数(只适用于//)
+# void f() {
+#   if (true) {   // foo1
+#     f();        // bar
+#   }             // foo
+# }
+SpacesBeforeTrailingComments: 2
+# 是否在尖括号的<后和>前添加空格
+# true:                                  false:
+# static_cast< int >(arg);       vs.     static_cast<int>(arg);
+# std::function< void(int) > fct;        std::function<void(int)> fct;
+SpacesInAngles:  false
+# 是否在容器(ObjC和JavaScript的数组和字典等)字面量中添加空格
+# true:                                  false:
+# var arr = [ 1, 2, 3  ];         vs.    var arr = [1, 2, 3];
+# f({a : 1, b : 2, c : 3});              f({a: 1, b: 2, c: 3});
+SpacesInContainerLiterals: false
+# 是否在C风格类型转换的括号中添加空格
+# true:                                  false:
+# x = ( int32  )y                 vs.    x = (int32)y
+SpacesInCStyleCastParentheses: false
+# 是否在圆括号的(后和)前添加空格
+# true:                                  false:
+# t f( Deleted & ) & = delete;   vs.     t f(Deleted &) & = delete;
+SpacesInParentheses: false
+# 是否在方括号的[后和]前添加空格，lamda表达式和未指明大小的数组的声明不受影响.
+# true:                                  false:
+# int a[ 5 ];                    vs.     int a[5];
+# std::unique_ptr<int[]> foo() {} // Won't be affected
+SpacesInSquareBrackets: false
+# 用哪个标准格式化
+# Cpp03: C++03-compatible(兼容的) syntax
+# Cpp11: Use features of C++11, C++14 and C++1z (e.g. A<A<int>> instead of A<A<int> >).
+# Auto :  Automatic detection based on the input.
+Standard:        Auto
+# tab宽度
+TabWidth:        4
+# 使用制表符字符的方式
+# Never: 从不使用制表符
+# ForIndentation: 仅缩排时使用制表符
+# Always: Use tabs whenever we need to fill whitespace that spans at least from one tab stop to the next one.
+UseTab:          Never
+...
+

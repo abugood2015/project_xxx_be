@@ -1,0 +1,299 @@
+syntax="proto3";
+package xxx.pb3;
+
+// 服务本身的配置
+message ServiceConf {
+    uint32 conf_load_interval = 1; // 定时加载xxx上报事件的时间间隔，单位秒。
+    bool   is_test_mode       = 2; // 是否测试模式
+    bool   is_http            = 3; // 是否加载http上报事件
+    bool   is_brpc            = 4; // 是否提供brpc接口
+    string encrypt_key        = 5; // 解密数据包的配置
+    string encrypt_iv         = 6; // 解密数据包的配置
+
+    bool   is_filter_common_subevent = 7;     // 通用上报事件打点黑白名单的过滤开关
+    uint32 send_metric_interval      = 8;     // 上报事件统计（size和count）的时间间隔，单位秒。
+    int32  region_report_interval    = 9;     // 上报国家地区信息的时间间隔，单位秒。
+    int32  system_report_interval    = 10;    // 上报系统信息的时间间隔，单位秒。
+    bool   need_send_system          = 11;    // 上报系统信息的开关
+    string ip2region_file_path       = 12;    // 用于读取ip2region信息
+
+    bool   is_send_new_kafka  = 21; // 统计数据是否发送kafka
+    string topic_appid_suffix = 22; // 完整的topic名称默认情况下的appid后缀
+    
+    // 是否启用topic随机过滤打点功能, 如果不启用就不会读取数据表.
+    bool filter_log_enable = 31;
+
+    // 入口处随机丢弃的开关与模式
+    // 没有配置或者配置为0表示不启用，否则根据模式值去数据库动态获取随机丢弃比例。
+    uint32 entrance_random_discard_mode = 195;
+    // 当数据库没配置或者无对应模式值时，默认的随机丢弃比例。
+    // 丢弃比例范围：[0, 100]，其中0表示不丢弃，100表示全部丢弃。
+    uint32 entrance_random_discard_default_ratio = 196;
+
+    // xxx马甲包app_id列表
+    repeated uint32 xxx_vest = 300;
+}
+
+// 数据库的设置
+message MySQLConf {
+    string db_host   = 1;
+    uint32 db_port   = 2;
+    string db_user   = 3;
+    string db_passwd = 4;
+    string db_name   = 5; // 数据库名
+    uint32 timeout   = 6; // 连接超时(单位毫秒)
+    uint32 max_retry = 7; // 最多重连次数
+}
+
+// Redis连接的配置
+message RedisConnectConf{
+    string name       = 1; // Redis实例名称，用于RedisManager。
+    string hosts      = 2;
+    string passwd     = 3;
+    uint32 timeout_ms = 4;
+    uint32 max_retry  = 5;
+    uint32 db_index   = 6;
+    string conn_type  = 7; // single, pooled, short.
+    string lb_type    = 8;
+};
+// Redis去重的配置
+message RedisDeDupConf {
+    bool   need_remove_dup                 = 1; // 消息去重的开关，在关闭的情况下后续配置可无。
+    string redis_cluster_consul_agent_addr = 2; // Redis集群(用于去重)的服务发现. 空串表示不启用.
+    RedisConnectConf            redis_conf = 3; // Redis连接的配置
+    string msgid_cache_redis               = 4; // Redis名称
+    string msgid_cache_prefix              = 5; // FE到BE的耗时超过阈值(下方配置)时保存到Redis的key前缀。（新的去重方法）
+    int32  msgid_cache_ttl                 = 6; // Redis缓存时间，单位秒。
+    uint32 dup_det_threshold               = 7; // FE到BE的耗时超过的阈值，单位毫秒。（新的去重方法）
+}
+
+// Kafka的配置
+message KafkaConf {
+    uint32 queue_buffering_max_ms = 1; // 缓存多长时间, 单位毫秒.
+    uint32 batch_num_messages     = 2; // 缓存多大数据, 单位字节.
+    int32  required_acks          = 3; // 确认机制
+    uint32 message_timeout        = 4; // 消息回调最大的等待时间(单位秒), 默认是5分钟.
+
+    string default_cluster_brokers    = 11; // 默认Kafka集群broker
+    string statistics_cluster_brokers = 12; // 发送统计数据Kafka集群broker
+}
+
+// Pulsar的配置
+message PulsarConf {
+    uint32 conn_timeout_ms = 1; // 客户端连接超时时间（集群挂掉时会尝试多次重连），单位毫秒，默认是10秒。
+    uint32 op_timeout_s    = 2; // 客户端操作超时时间（subscribe, create producer, close, unsubscribe），单位秒，默认是30秒。
+
+    uint32 send_timeout_ms      = 11; // 发送的超时时间(也是回调最大等待时间), 单位毫秒.
+    uint32 max_pending_messages = 12; // 每个分区的最多等待消息数.
+    uint32 max_pending_messages_across_partitions = 13; // 所有分区加起来总的最多等待消息数.
+    bool   block_if_queue_full  = 14; // 当各分区的队列满时是否阻塞等待.
+    uint32 batching_max_messages              = 15; // 批量发送的最多消息数
+    uint64 batching_max_allowed_size_in_bytes = 16; // 批量发送的最大消息量, 单位字节.
+    uint64 batching_max_publish_delay_ms      = 17; // 批量发送的最大等待时间, 单位毫秒.
+
+    uint32 io_threads       = 21; // IO线程的数目(默认是1), 0表示系统的核数.
+    uint32 listener_threads = 22; // 消息ACK线程的数目(默认是1), 0表示系统的核数.
+    string token            = 23; // 访问Pulsar集群的口令
+
+    uint32 topics_num       = 31; // topic预计的数目
+    string xxx_process_inner_stats_brokers = 34; // xxx进程内部统计的pulsar集群
+    string xxx_process_inner_stats_topic   = 35; // xxx进程内部统计的topic
+}
+
+// 直传消息队列的配置
+message DirectConf {
+    // 失败重传
+    string failed_dir_path               = 11; // 失败文件的存储目录
+    uint32 pending_set_capacity          = 12; // 待处理集合的容量，如果没有填写则默认为3万。
+    uint32 max_waiting_ms_when_no_fail   = 13; // 当待处理集合无失败数据项时最大的等待时间，单位毫秒，默认是1300毫秒。
+    uint32 retry_try_send_interval_when_cluster_unavailable = 14; // 当集群不可用时重传重试线程发送的时间间隔，单位毫秒，默认是500毫秒。
+    uint32 pending_set_dump_interval     = 15; // 待处理集合存盘时间间隔，单位秒，默认是30秒。
+    uint32 pending_set_dump_interval_lag = 16; // 存在lag情况下待处理集合存盘时间间隔，单位秒，默认是3秒。
+    uint32 dynamic_speed_interval        = 17; // 集群状态计算的时间周期，单位秒，默认是3秒。
+    uint32 fileno_delta_alert_threshold  = 18; // 文件号差值的告警阈值，默认是5。
+
+    // 判定集群不可用时的发送成功率阈值: 当发送成功率低于阈值时可认为当前集群不可用。
+    // 范围：(0, 100]
+    // 如果没有填写则默认为30。
+    uint32 cluster_unavailable_succ_ratio_threshold = 21;
+
+    // 回复上游无需等待回调的kafka/pulsar集群id集合
+    repeated uint32 not_waiting_callback_cluster_id_set = 31;
+    // 回复上游的策略
+    // 0: 回复成功。
+    // 1: 只要同时存在某个mq集群发送+存盘失败，就回复失败。
+    // 2: 所有mq集群发送+存盘失败，才回复失败。
+    uint32 resp_strategy = 32;
+
+    ////////////////////////////////////////////////////////////////////////////
+    // 本地磁盘 + cubefs
+    // http://wiki.xxx.com:8080/pages/viewpage.action?pageId=1124434361#id-%E5%A4%B1%E8%B4%A5%E9%87%8D%E4%BC%A0%E7%B3%BB%E7%BB%9F-6.3V2
+    ////////////////////////////////////////////////////////////////////////////
+    // 本地磁盘+ cubefs 的开关，打开之后会优先读写本地磁盘。
+    // 没有配置或者配置为false，则表示关闭，下面配置项将无效，
+    // 此时WAL文件只存储在上文配置选项`failed_dir_path`。
+    bool disk_cubefs_both_switch = 41;
+    // cubefs存储失败WAL文件的挂载点目录，
+    // 而上文配置选项`failed_dir_path`则表示本地磁盘存储失败WAL文件的目录。
+    string cubefs_failed_dir_path  = 42;
+
+    // 启动副集群Cluster时的本地磁盘可用空间阈值，单位MB。
+    uint64 start_slave_cluster_disk_free_threshold    = 43;
+    // 恢复主集群Cluster时的本地磁盘可用空间阈值，单位MB。
+    uint64 restore_master_cluster_disk_free_threshold = 44;
+    // 关闭副集群Cluster时的本地磁盘可用空间阈值，单位MB。
+    uint64 stop_slave_cluster_disk_free_threshold     = 45;
+    // 注意点1，这三个配置项的单位是64位整型，如果是32位的话程序在判断时大小时很可能会出现计算结果溢出！
+    // 注意点2，这三个配置项大小关系要求如下：
+    // 1）start_slave_cluster_disk_free_threshold < restore_master_cluster_disk_free_threshold
+    // 否则就会导致在 启动副集群Cluster 与 恢复主集群Cluster 之间来回切换！
+    // 最好有一定的差值，避免在集群不稳定时停止和恢复主集群Cluster对象来回切换。
+    // 2）restore_master_cluster_disk_free_threshold < stop_slave_cluster_disk_free_threshold
+    // 满足恢复主集群Cluster后再关闭副集群Cluster的场景。
+
+    // 辅助线程的检查时间间隔，单位秒，默认是10秒。
+    uint32 assistant_check_interval = 46;
+}
+
+// 不同区域的配置
+message MutilRegionConf {
+    bool   topic_appid_kafka_enable          = 1; // Topic多写表开关
+    string mutil_kafka_cluster_table         = 2; // kafka/pulsar集群表
+    string mutil_topic_mapping_cluster_table = 3; // topic与kafka集群的映射表，即Topic多写表。
+
+    bool send_cluster_by_appid_enable = 11; // 用于判断是否需要按照appid选择集群发送
+}
+
+// 微信群告警机器人的设置
+message WechatQunRobotConf {
+    string url        = 1; // 告警机器人webhook
+    uint32 timeout_ms = 2; // RPC timeout in milliseconds
+    uint32 max_retry  = 3; // Max retries(not including the first RPC)
+    string important_url = 4; // 重要告警机器人webhook
+    
+    // xxxLive虚假用户的告警和监控
+    bool   faker_switch                = 10; // 开关
+    uint32 faker_incr_value_per_minute = 11; // 每分钟虚假用户的增量数值告警阈值
+    uint32 faker_incr_ratio_per_minute = 12; // 每分钟虚假用户的增量比例告警阈值, 值为x则代表x%。
+    uint32 faker_judge_ratio           = 13; // 判断为虚假用户的比例告警阈值, 值为x则代表x%。
+    uint32 faker_alarm_ratio           = 14; // 告警的概率，避免多个服务节点同时都告警。
+    uint32 faker_max_num               = 15; // 虚假用户量的上限，超过这个阈值会发出告警，同时停止加载。
+    uint32 faker_load_ts_fragment      = 16; // 加载数据时的时间片段, 单位秒, 如果没有指定则默认为60秒.
+
+    // 发送pulsar失败告警
+    uint32 pulsar_failed_alarm_ratio = 21; // 告警的概率，避免多个服务节点同时都告警。
+}
+
+// 复用事件
+message MultiplexEvent {
+    uint32 uri        = 1; // 事件uri
+    uint32 app_id     = 2; // 事件所属的app_id
+}
+
+// 手动配置测试使用, 会覆盖数据库中同名配置
+message KafkaCluster {
+    uint32 app_id    = 1;
+    string brokers   = 2;
+    uint32 is_pulsar = 3;
+    string desc      = 4;
+}
+message TopicSwitchInfo {
+    string topic        = 1;
+    string cluster_list = 2;
+    uint32 status       = 3;
+}
+message ManualConf {
+    repeated KafkaCluster kafka_cluster   = 1;
+    repeated TopicSwitchInfo topic_switch = 2;
+}
+
+// 测试环境
+message DebugEnv {
+    bool   d_switch               = 1;  // 开关
+    string default_pulsar_brokers = 2;  // 默认的pulsar broker
+
+    uint32 debug_thread_num            = 11; // 日志线程的数目
+    uint32 sleep_ms_when_queue_empty   = 12; // 当队列空时休眠的毫秒数
+    uint32 log_file_max_size           = 13; // 单个日志文件的最大大小
+    uint32 log_file_truncate_threshold = 14; // 日志截断时的max_size倍数阈值, 
+                                             // 比如2表示当文件大小达到2倍`log_file_max_size`时才对文件进行截断.
+                                             // 目的是防止频繁的进行截断操作.
+    uint32 flush_interval              = 15; // 调试信息刷新到磁盘文件的时间间隔, 单位毫秒.
+    uint32 idle_threshold              = 16; // idle时间的阈值, 单位毫秒, 超过该时间则关闭文件. 
+    string log_file_path               = 17; // 日志文件的路径
+}
+
+////////////////////////////////////////////////////////////////////////////////
+message xxxHttpBackendConf {
+    // 服务本身的配置
+    ServiceConf service_conf        = 1;
+    // xxx事件数据库的配置
+    MySQLConf event_db_conf         = 2; 
+    // Redis去重的配置
+    RedisDeDupConf redis_dedup_conf = 3;
+
+
+    // Kafka集群的配置
+    KafkaConf kafka_conf   = 11;
+    // Pulsar集群的配置
+    PulsarConf pulsar_conf = 12;
+
+    // xxx_yy数据库的配置
+    MySQLConf xxx_yy_db = 21;
+    // xxx_pb数据库的配置
+    MySQLConf xxx_pb_db = 22;
+
+    // 直传消息队列的配置
+    DirectConf direct_conf            = 31;
+    // 不同区域的配置
+    MutilRegionConf mutil_region_conf = 32;
+
+    // 微信群告警机器人的设置
+    WechatQunRobotConf wechat_qun_robot_conf = 41;
+    // 复用事件处理的配置
+    repeated MultiplexEvent multiplex_events = 42;
+    // 手动配置测试使用
+    ManualConf manual_conf                   = 43;
+    // 测试环境
+    DebugEnv debug_env                       = 44;
+
+    // yy to pb 的配置
+    YYToPbConf yy_to_pb = 290;
+}
+////////////////////////////////////////////////////////////////////////////////
+message YYToPbConf {
+    // 是否启用YY TO PB, 如果不启用就不会读取数据表.
+    bool conversion_enable = 1;
+
+    // 缓存的配置
+    message CacheConf {
+        uint32 mem_timeout      = 1; // 数据项在内存缓存的超时时间(单位秒)
+        uint32 max_mem_mb       = 2; // 内存缓存的容量, 单位MB.
+        string file_dir         = 3; // 文件缓存的数据目录
+        uint32 max_file_size_mb = 4; // 单个缓存文件的容量, 单位MB.
+        uint32 read_batch_size  = 5; // 一次读取记录的条数(批量读取)
+        uint32 min_qps_limit    = 6; // 向BE发送的最小qps
+        uint32 max_qps_limit    = 7; // 向BE发送的最大qps
+        uint32 wait_be_callback_when_dump = 8;  // 退出时等待最后一个callbakc的时间, 单位毫秒.
+        uint32 write_memory_threshold     = 9; // 读写同一文件相差小于该阈值时写操作直接保存在内存缓冲区, 单位字节.
+        uint32 dump_read_ptr_interval     = 10; // 读指针信息定期存盘的时间间隔, 单位毫秒.
+        uint64 store_size                 = 11; // 批量发送给BE时数据大小阈值.
+    }
+    CacheConf cache = 2;
+    
+    // BE的配置
+    message BeConf {
+        uint32 timeout_ms         = 1; // RPC的总超时(单位毫秒), 默认值1秒, -1表示一直等到回复或错误.
+                                       // 注意：该配置一定要大于PB-BE服务pulsar配置里 batching_max_publish_delay_ms + send_timeout_ms
+                                       // 否则接收到PB-BE的brpc回复时就会失败！
+        uint32 connect_timeout_ms = 2; // 连接超时(单位毫秒), -1表示等到连接建立或出错, 不能超过timeout_ms.
+        uint32 max_retry          = 3; // RPC的默认最大重试次数, 默认值3, 0表示不重试.
+        string be_service_url     = 4; // BE服务名
+        string load_balancer_name = 5; // 负载均衡
+    }
+    BeConf be = 3;
+
+    string machine_id_path = 4; // 机器id文件的完整路径(包括文件名)
+    string oms_version     = 5; // oms版本号, 作为sdk_version.
+}
+

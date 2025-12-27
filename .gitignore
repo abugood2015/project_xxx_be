@@ -1,0 +1,14 @@
+*~
+*.swp
+*.o
+*.pyc
+env/
+__pycache__/
+logs/
+log/
+todo.txt
+.ycm_extra_conf.py
+build/
+.cache/
+client/
+.DS_Store
